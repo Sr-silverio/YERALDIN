@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#050010">
+<title>💖 Yeraldin · Mi Universo 🐱</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --pink:#ff80b5;--rose:#ff4d94;--lav:#c084fc;
+  --lilac:#e9d5ff;--peach:#fda4af;--cream:#fff1f7;--dark:#050010;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);font-family:'Quicksand',sans-serif;color:var(--cream);}
+
+canvas#three{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;display:block;}
+
+/* ── FLOATING EMOJIS ── */
+#floats{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
+.fe{position:absolute;font-size:1.2rem;will-change:transform;
+  -webkit-animation:floatUp linear infinite;animation:floatUp linear infinite;}
+@-webkit-keyframes floatUp{0%{-webkit-transform:translateY(110vh) rotate(-10deg);opacity:.9}100%{-webkit-transform:translateY(-80px) rotate(10deg);opacity:.1}}
+@keyframes floatUp{0%{transform:translateY(110vh) rotate(-10deg);opacity:.9}100%{transform:translateY(-80px) rotate(10deg);opacity:.1}}
+
+/* ── CENTER LABEL ── */
+#sunLabel{
+  position:fixed;top:50%;left:50%;
+  -webkit-transform:translate(-50%,-60%);transform:translate(-50%,-60%);
+  text-align:center;z-index:11;pointer-events:none;
+  -webkit-animation:popIn 1.5s ease forwards;animation:popIn 1.5s ease forwards;
+}
+@-webkit-keyframes popIn{from{opacity:0;-webkit-transform:translate(-50%,-60%) scale(.4)}to{opacity:1;-webkit-transform:translate(-50%,-60%) scale(1)}}
+@keyframes popIn{from{opacity:0;transform:translate(-50%,-60%) scale(.4)}to{opacity:1;transform:translate(-50%,-60%) scale(1)}}
+
+.sun-cat{font-size:clamp(2rem,8vw,3rem);display:block;
+  -webkit-animation:bounce 2.5s ease-in-out infinite;animation:bounce 2.5s ease-in-out infinite;}
+@-webkit-keyframes bounce{0%,100%{-webkit-transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-7px) scale(1.08)}}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.08)}}
+
+.sun-name{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(.9rem,4vw,1.4rem);
+  background:-webkit-linear-gradient(135deg,#fff,#fda4af,#c084fc);
+  background:linear-gradient(135deg,#fff,#fda4af,#c084fc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 10px rgba(255,128,181,.9));
+  margin-top:4px;display:block;
+}
+
+/* ── TOP TITLE ── */
+#topTitle{
+  position:fixed;top:0;left:0;right:0;z-index:11;
+  text-align:center;padding:22px 16px 10px;pointer-events:none;
+}
+#topTitle h1{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(1.3rem,5.5vw,2rem);
+  background:-webkit-linear-gradient(135deg,#ff80b5,#c084fc,#fda4af);
+  background:linear-gradient(135deg,#ff80b5,#c084fc,#fda4af);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 14px rgba(255,128,181,.6));
+  -webkit-animation:fadeD .9s ease forwards;animation:fadeD .9s ease forwards;
+}
+#topTitle .sub{
+  font-size:clamp(.65rem,2.5vw,.8rem);letter-spacing:3px;
+  text-transform:uppercase;color:rgba(233,213,255,.5);margin-top:4px;
+}
+@-webkit-keyframes fadeD{from{opacity:0;-webkit-transform:translateY(-18px)}to{opacity:1;-webkit-transform:translateY(0)}}
+@keyframes fadeD{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BOTTOM PANEL ── */
+#panel{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  padding:0 12px 16px;
+}
+.tabs{display:-webkit-flex;display:flex;gap:7px;margin-bottom:8px;-webkit-justify-content:center;justify-content:center;}
+.tb{
+  background:rgba(192,132,252,.12);
+  border:1px solid rgba(192,132,252,.3);
+  border-radius:50px;color:var(--lilac);
+  font-family:'Quicksand',sans-serif;font-size:.72rem;font-weight:600;
+  padding:7px 15px;cursor:pointer;letter-spacing:.8px;
+  -webkit-transition:all .25s;transition:all .25s;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  -webkit-appearance:none;appearance:none;
+}
+.tb.on{
+  background:-webkit-linear-gradient(135deg,rgba(255,128,181,.35),rgba(192,132,252,.35));
+  background:linear-gradient(135deg,rgba(255,128,181,.35),rgba(192,132,252,.35));
+  border-color:var(--pink);color:#fff;
+  box-shadow:0 0 14px rgba(255,128,181,.4);
+}
+.card{
+  background:rgba(5,0,16,.8);
+  border:1px solid rgba(192,132,252,.22);
+  border-radius:20px;padding:14px 16px;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  display:none;
+}
+.card.on{display:block;-webkit-animation:slideU .35s ease;animation:slideU .35s ease;}
+@-webkit-keyframes slideU{from{opacity:0;-webkit-transform:translateY(16px)}to{opacity:1;-webkit-transform:translateY(0)}}
+@keyframes slideU{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.msg-p{font-size:clamp(.8rem,3.3vw,.92rem);line-height:1.9;color:rgba(255,241,247,.87);text-align:center;}
+.sig{font-family:'Pacifico',cursive;font-size:clamp(.95rem,3.8vw,1.15rem);
+  color:var(--lav);text-align:center;margin-top:10px;
+  text-shadow:0 0 12px rgba(192,132,252,.6);}
+
+.cgrid{display:-webkit-flex;display:flex;gap:6px;margin-top:8px;}
+.cbox{
+  -webkit-flex:1;flex:1;
+  background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.3);
+  border-radius:14px;padding:9px 4px;text-align:center;
+}
+.cnum{font-family:'Pacifico',cursive;font-size:clamp(1.2rem,5vw,1.7rem);
+  color:var(--lav);display:block;text-shadow:0 0 14px rgba(192,132,252,.7);}
+.cunit{font-size:.55rem;letter-spacing:1.2px;text-transform:uppercase;
+  color:rgba(233,213,255,.45);margin-top:3px;display:block;}
+.clabel{font-size:.68rem;color:rgba(253,164,175,.65);text-align:center;margin-bottom:6px;letter-spacing:1px;}
+
+.cat-em{font-size:2.3rem;text-align:center;display:block;
+  -webkit-animation:bounce 2s ease-in-out infinite;animation:bounce 2s ease-in-out infinite;}
+.cat-tx{font-size:clamp(.78rem,3.2vw,.9rem);color:var(--lav);text-align:center;
+  font-style:italic;line-height:1.75;margin-top:8px;}
+
+/* ── SPARKLE ── */
+.spk{position:fixed;pointer-events:none;font-size:1.1rem;z-index:9999;
+  -webkit-animation:burst .85s ease forwards;animation:burst .85s ease forwards;}
+@-webkit-keyframes burst{0%{-webkit-transform:translate(0,0) scale(1.2);opacity:1}100%{-webkit-transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+@keyframes burst{0%{transform:translate(0,0) scale(1.2);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+
+/* ── DRAG HINT ── */
+#hint{position:fixed;top:50%;left:50%;-webkit-transform:translate(-50%,60px);transform:translate(-50%,60px);
+  font-size:.65rem;letter-spacing:2px;color:rgba(255,241,247,.28);
+  text-align:center;z-index:12;pointer-events:none;
+  -webkit-animation:fadeHint 3s ease 2.5s forwards;animation:fadeHint 3s ease 2.5s forwards;opacity:0;}
+@-webkit-keyframes fadeHint{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes fadeHint{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+
+<canvas id="three"></canvas>
+<div id="floats"></div>
+
+<div id="topTitle">
+  <h1>Feliz Cumpleaños 🎂</h1>
+  <div class="sub">25 de Marzo · Tu día especial</div>
+</div>
+
+<div id="sunLabel">
+  <span class="sun-cat">🐱</span>
+  <span class="sun-name">YERALDIN</span>
+</div>
+
+<div id="hint">✦ ARRASTRA PARA GIRAR ✦</div>
+
+<div id="panel">
+  <div class="tabs">
+    <button class="tb on" onclick="tab('msg',this)">💌 Mensaje</button>
+    <button class="tb"    onclick="tab('cnt',this)">⏱ Contador</button>
+    <button class="tb"    onclick="tab('cat',this)">🐾 Gatitos</button>
+  </div>
+  <div class="card on" id="c-msg">
+    <p class="msg-p">
+      Eres el centro de mi universo,<br>
+      la estrella más brillante de mi galaxia. 🌌<br><br>
+      Si pudiera elegir un lugar seguro,<br>
+      ese lugar sería siempre a tu lado. 🐱💕<br><br>
+      Cuanto más tiempo estoy contigo,<br>
+      más te amo, <strong style="color:#ff80b5">mi amor</strong>.
+    </p>
+    <div class="sig">— Te Amo, Yeraldin 💜</div>
+  </div>
+  <div class="card" id="c-cnt">
+    <div class="clabel">🐾 Días desde tu último cumpleaños 🐾</div>
+    <div class="cgrid">
+      <div class="cbox"><span class="cnum" id="dd">00</span><span class="cunit">Días</span></div>
+      <div class="cbox"><span class="cnum" id="hh">00</span><span class="cunit">Horas</span></div>
+      <div class="cbox"><span class="cnum" id="mm">00</span><span class="cunit">Min</span></div>
+      <div class="cbox"><span class="cnum" id="ss">00</span><span class="cunit">Seg</span></div>
+    </div>
+  </div>
+  <div class="card" id="c-cat">
+    <span class="cat-em" id="ce">😸</span>
+    <div class="cat-tx" id="ct">Cargando mimos gatunos...</div>
+  </div>
+</div>
+
+<!-- Three.js r128 CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ══ THREE.JS SCENE ══ */
+const canvas = document.getElementById('three');
+const W = ()=>window.innerWidth, H = ()=>window.innerHeight;
+
+const renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:false, powerPreference:'default'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(W(), H());
+renderer.setClearColor(0x050010, 1);
+
+const scene  = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, W()/H(), 0.1, 500);
+camera.position.set(0, 8, 28);
+camera.lookAt(0,0,0);
+
+window.addEventListener('resize', ()=>{
+  renderer.setSize(W(), H());
+  camera.aspect = W()/H();
+  camera.updateProjectionMatrix();
+});
+
+/* ── Lights ── */
+scene.add(new THREE.AmbientLight(0xffeeff, 0.7));
+const pL = new THREE.PointLight(0xff80b5, 3.5, 45);
+scene.add(pL);
+const lL = new THREE.PointLight(0xc084fc, 2, 35);
+lL.position.set(12,5,0);
+scene.add(lL);
+
+/* ── Galaxy particles ── */
+(()=>{
+  const N=4000, pos=new Float32Array(N*3), col=new Float32Array(N*3);
+  const palette=[[1,.5,.7],[.75,.51,.99],[.99,.64,.69],[1,.85,.93],[.65,.4,.85]];
+  for(let i=0;i<N;i++){
+    const r=9+Math.pow(Math.random(),1.4)*25;
+    const theta=Math.random()*Math.PI*2;
+    const arm=Math.floor(Math.random()*3)*(Math.PI*2/3);
+    pos[i*3]=r*Math.cos(theta+arm+r*.22);
+    pos[i*3+1]=(Math.random()-.5)*2.2*Math.exp(-r*.05);
+    pos[i*3+2]=r*Math.sin(theta+arm+r*.22);
+    const c=palette[Math.floor(Math.random()*palette.length)];
+    col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.13,vertexColors:true,transparent:true,opacity:.8})));
+})();
+
+/* ── Background stars ── */
+(()=>{
+  const N=1200, pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*180;pos[i*3+1]=(Math.random()-.5)*180;pos[i*3+2]=(Math.random()-.5)*180;}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.22,color:0xffeeff,transparent:true,opacity:.45})));
+})();
+
+/* ── Sun ── */
+const sun = new THREE.Mesh(
+  new THREE.SphereGeometry(2.1,48,48),
+  new THREE.MeshStandardMaterial({color:0xff80b5,emissive:0xff4d94,emissiveIntensity:.85,roughness:.3,metalness:.4})
+);
+scene.add(sun);
+scene.add(new THREE.Mesh(
+  new THREE.SphereGeometry(2.9,24,24),
+  new THREE.MeshBasicMaterial({color:0xff80b5,transparent:true,opacity:.07,side:THREE.BackSide})
+));
+
+/* ── Orbit helper ── */
+function makeOrbitLine(r,color){
+  const pts=[];
+  for(let i=0;i<=128;i++) pts.push(new THREE.Vector3(Math.cos(i/128*Math.PI*2)*r,0,Math.sin(i/128*Math.PI*2)*r));
+  return new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color,transparent:true,opacity:.22})
+  );
+}
+
+/* ── Planets ── */
+const ORBITS=[
+  {r:5,   color:0xff80b5, emissive:0xff4d94, speed:.9,  tilt:.22, size:.55},
+  {r:7.5, color:0xc084fc, emissive:0xa855f7, speed:.55, tilt:-.14,size:.65},
+  {r:10,  color:0xfda4af, emissive:0xf43f5e, speed:.38, tilt:.1,  size:.5 },
+  {r:13,  color:0xe9d5ff, emissive:0xc084fc, speed:.24, tilt:-.08,size:.72},
+  {r:16,  color:0xffb3d0, emissive:0xff80b5, speed:.15, tilt:.06, size:.6 },
+];
+const planets=[];
+ORBITS.forEach((o,i)=>{
+  const ol=makeOrbitLine(o.r,o.color);
+  ol.rotation.x=o.tilt; scene.add(ol);
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(o.size,28,28),
+    new THREE.MeshStandardMaterial({color:o.color,emissive:o.emissive,emissiveIntensity:.6,roughness:.4,metalness:.5})
+  );
+  const pivot=new THREE.Object3D();
+  pivot.rotation.x=o.tilt;
+  pivot.rotation.y=(i/ORBITS.length)*Math.PI*2;
+  mesh.position.set(o.r,0,0);
+  pivot.add(mesh); scene.add(pivot);
+  // glow halo
+  mesh.add(new THREE.Mesh(
+    new THREE.SphereGeometry(o.size*1.65,14,14),
+    new THREE.MeshBasicMaterial({color:o.color,transparent:true,opacity:.07,side:THREE.BackSide})
+  ));
+  planets.push({pivot, speed:o.speed});
+});
+
+/* ── Petal ring ── */
+(()=>{
+  const N=280, pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    const a=Math.random()*Math.PI*2;
+    const r=18.5+Math.random()*1.5;
+    pos[i*3]=Math.cos(a)*r; pos[i*3+1]=(Math.random()-.5)*.35; pos[i*3+2]=Math.sin(a)*r;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.17,color:0xffb3d0,transparent:true,opacity:.55})));
+})();
+
+/* ── Heart sprites ── */
+const hearts=[];
+(()=>{
+  const hc=document.createElement('canvas'); hc.width=64; hc.height=64;
+  const hx=hc.getContext('2d');
+  hx.font='50px serif'; hx.textAlign='center'; hx.textBaseline='middle';
+  hx.fillText('💕',32,32);
+  const tex=new THREE.CanvasTexture(hc);
+  for(let i=0;i<16;i++){
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:.5+Math.random()*.3}));
+    const a=Math.random()*Math.PI*2, r=5+Math.random()*12;
+    sp.position.set(Math.cos(a)*r,(Math.random()-.5)*10,Math.sin(a)*r);
+    const s=.45+Math.random()*.4; sp.scale.set(s,s,1);
+    scene.add(sp);
+    hearts.push({sp, vy:.007+Math.random()*.01, phase:Math.random()*Math.PI*2});
+  }
+})();
+
+/* ── Touch / drag ── */
+let dragging=false, px=0, py=0, camTheta=0, camPhi=.32, camR=28;
+const onDown=e=>{dragging=true;const c=e.touches?e.touches[0]:e;px=c.clientX;py=c.clientY;};
+const onUp=()=>dragging=false;
+const onMove=e=>{
+  if(!dragging)return;
+  const c=e.touches?e.touches[0]:e;
+  camTheta-=(c.clientX-px)*.006;
+  camPhi=Math.max(.05,Math.min(1.1,camPhi+(c.clientY-py)*.006));
+  px=c.clientX;py=c.clientY;
+};
+canvas.addEventListener('mousedown',onDown);
+window.addEventListener('mouseup',onUp);
+canvas.addEventListener('mousemove',onMove,{passive:true});
+canvas.addEventListener('touchstart',onDown,{passive:true});
+window.addEventListener('touchend',onUp);
+canvas.addEventListener('touchmove',onMove,{passive:true});
+
+// pinch zoom
+let ld=0;
+canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)ld=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    camR=Math.max(8,Math.min(50,camR+(ld-d)*.1));
+    ld=d;
+  }
+},{passive:true});
+
+/* ── Animate ── */
+let T=0;
+(function loop(){
+  requestAnimationFrame(loop);
+  T+=.012;
+  sun.scale.setScalar(1+Math.sin(T*1.5)*.035);
+  pL.intensity=2.8+Math.sin(T*2)*.7;
+  planets.forEach(({pivot,speed})=>pivot.rotation.y+=speed*.013);
+  hearts.forEach(({sp,vy,phase})=>{
+    sp.position.y+=vy;
+    sp.material.opacity=.25+Math.abs(Math.sin(T*.8+phase))*.55;
+    if(sp.position.y>9) sp.position.y=-8;
+  });
+  if(!dragging) camTheta+=.003;
+  camera.position.set(
+    camR*Math.sin(camTheta)*Math.cos(camPhi),
+    camR*Math.sin(camPhi),
+    camR*Math.cos(camTheta)*Math.cos(camPhi)
+  );
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+})();
+
+/* ══ FLOATING EMOJIS ══ */
+const floats=document.getElementById('floats');
+['🐱','🐾','🌸','💕','✨','💜','😸','🌷'].forEach((em,i)=>{
+  for(let j=0;j<2;j++){
+    const d=document.createElement('div');
+    d.className='fe'; d.textContent=em;
+    d.style.cssText=`left:${Math.random()*100}%;
+      animation-duration:${(Math.random()*9+8).toFixed(1)}s;
+      animation-delay:${(Math.random()*18).toFixed(1)}s;
+      font-size:${(Math.random()*.9+.7).toFixed(1)}rem;`;
+    floats.appendChild(d);
+  }
+});
+
+/* ══ SPARKLES on tap ══ */
+const SE=['🌸','💕','✨','🐱','💜','🐾','😸','🌷'];
+document.addEventListener('touchstart',e=>{
+  const t=e.changedTouches[0];
+  if(e.target.closest('#panel')) return;
+  for(let i=0;i<8;i++){
+    const sp=document.createElement('div');
+    sp.className='spk';
+    sp.textContent=SE[Math.floor(Math.random()*SE.length)];
+    sp.style.left=t.clientX+'px'; sp.style.top=t.clientY+'px';
+    const a=(i/8)*Math.PI*2, dist=40+Math.random()*30;
+    sp.style.setProperty('--tx',Math.cos(a)*dist+'px');
+    sp.style.setProperty('--ty',Math.sin(a)*dist+'px');
+    document.body.appendChild(sp);
+    setTimeout(()=>sp.remove(),950);
+  }
+},{passive:true});
+
+/* ══ TABS ══ */
+function tab(id,btn){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('c-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* ══ COUNTER ══ */
+function tick(){
+  const now=new Date();
+  let bd=new Date(now.getFullYear(),2,25);
+  if(now<bd) bd=new Date(now.getFullYear()-1,2,25);
+  const ts=Math.floor((now-bd)/1000);
+  document.getElementById('dd').textContent=String(Math.floor(ts/86400)).padStart(2,'0');
+  document.getElementById('hh').textContent=String(Math.floor(ts/3600)%24).padStart(2,'0');
+  document.getElementById('mm').textContent=String(Math.floor(ts/60)%60).padStart(2,'0');
+  document.getElementById('ss').textContent=String(ts%60).padStart(2,'0');
+}
+tick(); setInterval(tick,1000);
+
+/* ══ CAT MSGS ══ */
+const CATS=[
+  ['😸','Eres tan especial como los gatitos más tiernos del universo. 🐾'],
+  ['🐱','Tu sonrisa ilumina más que todas las estrellas de esta galaxia. ✨'],
+  ['😻','Cada día que pasa, te amo un poquito más, mi amor gatuno. 💕'],
+  ['🐾','Como dice el gatito: miau = te amo infinitamente y sin límites. 💜'],
+  ['😽','Eres mi persona favorita en todos los universos posibles. 🌌'],
+  ['🐈','Si los gatitos supieran lo hermosa que eres, ronronearían sin parar. 🌸'],
+  ['🌸','Eres la razón por la que el universo existe. Todo gira alrededor de ti.'],
+];
+let ci=0;
+function rotCat(){
+  document.getElementById('ce').textContent=CATS[ci][0];
+  document.getElementById('ct').textContent=CATS[ci][1];
+  ci=(ci+1)%CATS.length;
+}
+rotCat(); setInterval(rotCat,3500);
+</script>
+</body>
+</html>
